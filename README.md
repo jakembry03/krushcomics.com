@@ -136,16 +136,21 @@ python manage.py drf_create_token <username>
 | ------ | ------------------------------- | ------------------------ | ----------------------------------------------- |
 | GET    | `auth/check/`                   | Any valid token          | Returns the token owner's id, username and staff flags |
 | GET    | `thoughts/`                     | Public                   | All reviews and posts, newest first             |
-| GET    | `thoughts/<review\|post>/<id>/` | Public                   | Single review or post                           |
+| GET    | `thoughts/posts/`               | Public                   | All posts, newest first                         |
 | POST   | `thoughts/posts/`               | Staff token              | Create a post: `{"title", "body"}`              |
+| GET    | `thoughts/posts/<id>/`          | Public                   | Single post                                     |
+| GET    | `thoughts/reviews/`             | Public                   | All reviews, newest first                       |
 | POST   | `thoughts/reviews/`             | Staff token              | Create a review: `{"title", "body", "rating"}` (0–10, at most one decimal place) |
+| GET    | `thoughts/reviews/<id>/`        | Public                   | Single review                                   |
 | GET    | `projects/`                     | Public                   | All projects, newest first                      |
 | POST   | `projects/`                     | Staff token              | Create a project: `{"title", "description", "github_url"}` (must be an `https://github.com/...` URL) |
 | GET    | `projects/<id>/`                | Public                   | Single project                                  |
 
 List responses look like `{"count": n, "results": [...]}`. Thought objects include `id`, `type`,
 `title`, `created_at` and, for reviews, `rating`. Project objects include `id`, `title`,
-`description` and `github_url`. Validation errors return `400` with an `{"errors": {...}}` object.
+`description` and `github_url`. Validation errors return `400` with an `{"errors": {...}}` object,
+and missing objects return `404` with `{"error": "..."}`. Token authentication applies to every
+endpoint, so sending an invalid token returns `401` even on public endpoints.
 
 Example:
 

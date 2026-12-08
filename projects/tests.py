@@ -66,7 +66,7 @@ class ProjectApiTests(TestCase):
         The detail endpoint should return the requested project.
         """
 
-        url = reverse("api_individual_project", args=[self.project.pk])
+        url = reverse("api_project_detail", args=[self.project.pk])
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, 200)
@@ -85,7 +85,7 @@ class ProjectApiTests(TestCase):
         Asking for a project that doesn't exist should return 404.
         """
 
-        url = reverse("api_individual_project", args=[9999])
+        url = reverse("api_project_detail", args=[9999])
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, 404)

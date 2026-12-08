@@ -195,3 +195,15 @@ SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
     "https",
 )
+
+# ----------
+# Django REST Framework
+# ----------
+
+# Every API view authenticates with a DRF token
+# ("Authorization: Token <key>"). Permissions are set per view.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+}

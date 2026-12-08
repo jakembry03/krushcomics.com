@@ -62,11 +62,8 @@ class ThoughtApiTests(TestCase):
 
         response = self.client.get(
             reverse(
-                "api_thought_detail",
-                kwargs={
-                    "kind": "review",
-                    "pk": self.review.pk,
-                },
+                "api_review_detail",
+                kwargs={"pk": self.review.pk},
             )
         )
 
@@ -105,11 +102,8 @@ class ThoughtApiTests(TestCase):
 
         response = self.client.get(
             reverse(
-                "api_thought_detail",
-                kwargs={
-                    "kind": "post",
-                    "pk": self.post.pk,
-                },
+                "api_post_detail",
+                kwargs={"pk": self.post.pk},
             )
         )
 
@@ -149,11 +143,8 @@ class ThoughtApiTests(TestCase):
 
         response = self.client.get(
             reverse(
-                "api_thought_detail",
-                kwargs={
-                    "kind": "review",
-                    "pk": 999999,
-                },
+                "api_review_detail",
+                kwargs={"pk": 999999},
             )
         )
 
@@ -170,32 +161,82 @@ class ThoughtApiTests(TestCase):
         )
 
 
-    def test_invalid_thought_type_returns_404(self):
+    def test_missing_post_returns_404(self):
         """
-        An unsupported Thought type should return HTTP 404.
+        A nonexistent Post ID should return HTTP 404.
         """
 
         response = self.client.get(
             reverse(
-                "api_thought_detail",
-                kwargs={
-                    "kind": "comic",
-                    "pk": 1,
-                },
+                "api_post_detail",
+                kwargs={"pk": 999999},
             )
         )
 
-        self.assertEqual(
-            response.status_code,
-            404,
-        )
-
+        self.assertEqual(response.status_code, 404)
         self.assertEqual(
             response.json(),
-            {
-                "error": "Thought type not found.",
-            },
+            {"error": "Thought not found."},
         )
+
+
+    def test_post_list_returns_only_posts(self):
+        """
+        The posts collection should return Posts only, newest first.
+        """
+
+        newer = Post.objects.create(
+            title="Newer Post",
+            body="Created after the first post.",
+        )
+
+        response = self.client.get(reverse("api_post_list"))
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["count"], 2)
+        self.assertEqual(
+            [item["id"] for item in data["results"]],
+            [newer.pk, self.post.pk],
+        )
+        self.assertTrue(
+            all(item["type"] == "post" for item in data["results"])
+        )
+
+
+    def test_review_list_returns_only_reviews(self):
+        """
+        The reviews collection should return Reviews only, with ratings.
+        """
+
+        response = self.client.get(reverse("api_review_list"))
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["results"][0]["id"], self.review.pk)
+        self.assertEqual(data["results"][0]["type"], "review")
+        self.assertEqual(data["results"][0]["rating"], 9.0)
+
+
+    def test_list_endpoints_are_public(self):
+        """
+        Reading thoughts should not require a token.
+        """
+
+        for name in (
+            "api_thought_list",
+            "api_post_list",
+            "api_review_list",
+        ):
+            with self.subTest(endpoint=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+
 
 class PostCreateApiTests(TestCase):
     def setUp(self):
@@ -215,7 +256,7 @@ class PostCreateApiTests(TestCase):
             password="test-password-123",
         )
         self.regular_token = Token.objects.create(user=self.regular_user)
-        self.url = reverse("api_post_create")
+        self.url = reverse("api_post_list")
 
     def test_valid_post_is_created(self):
         """
@@ -300,7 +341,7 @@ class ReviewCreateApiTests(TestCase):
             password="test-password-123",
         )
         self.regular_token = Token.objects.create(user=self.regular_user)
-        self.url = reverse("api_review_create")
+        self.url = reverse("api_review_list")
         self.valid_data = {
             "title": "Test Review",
             "body": "Test body.",
