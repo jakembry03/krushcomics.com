@@ -9,7 +9,7 @@ urlpatterns = [
     ),
     path(
         "projects/<int:pk>/",
-        api.individual_project,
-        name="api_individual_project",
+        api.ProjectDetail.as_view(),
+        name="api_project_detail",
     ),
 ]

@@ -1,15 +1,13 @@
-from .models import Project
+from urllib.parse import urlparse
+
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
-from rest_framework.decorators import (
-    api_view,
-    permission_classes,
-)
-from rest_framework.permissions import IsAdminUser, AllowAny
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from urllib.parse import urlparse
+from core.api import IsAdminOrReadOnly
+
+from .models import Project
 
 GITHUB_HOSTS = {"github.com", "www.github.com"}
 
@@ -48,12 +46,7 @@ class ProjectListCreate(APIView):
     GET: return all Projects as JSON, latest first (public).
     POST: create a new Project (admin token required).
     """
-    authentication_classes = [TokenAuthentication]
-
-    def get_permissions(self):
-        if self.request.method == "POST":
-            return [IsAdminUser()]
-        return [AllowAny()]
+    permission_classes = [IsAdminOrReadOnly]
 
     def get(self, request):
         projects = Project.objects.order_by("-id")
@@ -106,20 +99,20 @@ class ProjectListCreate(APIView):
 
 
 
-@api_view(["GET"])
-@permission_classes([AllowAny])
-def individual_project(request, pk):
+class ProjectDetail(APIView):
     """
-    Returns a specific project as JSON.
-    The pk identifies the specific project that is returned.
+    GET: return a single Project as JSON.
     """
-    try:
-        project = Project.objects.get(pk=pk)
-    except Project.DoesNotExist:
-        return Response(
-            {"error": "Project not found."},
-            status=status.HTTP_404_NOT_FOUND,
-        )
 
-    return Response(serialize_project(project))
+    permission_classes = [AllowAny]
 
+    def get(self, request, pk):
+        try:
+            project = Project.objects.get(pk=pk)
+        except Project.DoesNotExist:
+            return Response(
+                {"error": "Project not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        return Response(serialize_project(project))
