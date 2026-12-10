@@ -1,11 +1,9 @@
 from urllib.parse import urlparse
 
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, DjangoModelPermissionsOrAnonReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
-from core.api import IsAdminOrReadOnly
 
 from .models import Project
 
@@ -44,9 +42,11 @@ def is_valid_github_url(url):
 class ProjectListCreate(APIView):
     """
     GET: return all Projects as JSON, latest first (public).
-    POST: create a new Project (admin token required).
+    POST: create a new Project
+    (token for a user with projects.add_project required).
     """
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
+    queryset = Project.objects.all()
 
     def get(self, request):
         projects = Project.objects.order_by("-id")

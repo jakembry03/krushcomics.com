@@ -3,7 +3,19 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from .models import Review, Post
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from rest_framework.authtoken.models import Token
+
+
+def grant_perm(user, app_label, codename):
+    """Give a user one model permission, e.g. thoughts.add_post."""
+
+    user.user_permissions.add(
+        Permission.objects.get(
+            content_type__app_label=app_label,
+            codename=codename,
+        )
+    )
 
 
 class ThoughtApiTests(TestCase):
@@ -241,7 +253,8 @@ class ThoughtApiTests(TestCase):
 class PostCreateApiTests(TestCase):
     def setUp(self):
         """
-        Create a staff user with a token, and a regular user with a token.
+        Create a staff user with the add_post permission, a staff user
+        without it, and a regular user, each with a token.
         """
 
         User = get_user_model()
@@ -250,7 +263,16 @@ class PostCreateApiTests(TestCase):
             password="test-password-123",
             is_staff=True,
         )
+        grant_perm(self.staff_user, "thoughts", "add_post")
         self.staff_token = Token.objects.create(user=self.staff_user)
+        self.unprivileged_staff_user = User.objects.create_user(
+            username="staff-no-perms",
+            password="test-password-123",
+            is_staff=True,
+        )
+        self.unprivileged_staff_token = Token.objects.create(
+            user=self.unprivileged_staff_user
+        )
         self.regular_user = User.objects.create_user(
             username="regular",
             password="test-password-123",
@@ -306,6 +328,38 @@ class PostCreateApiTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Post.objects.count(), 0)
 
+    def test_staff_without_add_post_is_rejected(self):
+        """
+        Being staff alone is not enough: without thoughts.add_post
+        the request should return 403.
+        """
+
+        response = self.client.post(
+            self.url,
+            {"title": "Test title", "body": "Test body."},
+            content_type="application/json",
+            HTTP_AUTHORIZATION=f"Token {self.unprivileged_staff_token.key}",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Post.objects.count(), 0)
+
+    def test_post_only_token_cannot_create_review(self):
+        """
+        A token whose user only has thoughts.add_post (like the local
+        agent account) should not be able to create a Review.
+        """
+
+        response = self.client.post(
+            reverse("api_review_list"),
+            {"title": "Test Review", "body": "Test body.", "rating": 8},
+            content_type="application/json",
+            HTTP_AUTHORIZATION=f"Token {self.staff_token.key}",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Review.objects.count(), 0)
+
     def test_missing_title_returns_400(self):
         """
         A missing title should return 400 with an error for that field
@@ -326,7 +380,8 @@ class PostCreateApiTests(TestCase):
 class ReviewCreateApiTests(TestCase):
     def setUp(self):
         """
-        Create a staff user with a token, and a regular user with a token.
+        Create a staff user with the add_review permission, a staff user
+        without it, and a regular user, each with a token.
         """
 
         User = get_user_model()
@@ -335,7 +390,16 @@ class ReviewCreateApiTests(TestCase):
             password="test-password-123",
             is_staff=True,
         )
+        grant_perm(self.staff_user, "thoughts", "add_review")
         self.staff_token = Token.objects.create(user=self.staff_user)
+        self.unprivileged_staff_user = User.objects.create_user(
+            username="staff-no-perms",
+            password="test-password-123",
+            is_staff=True,
+        )
+        self.unprivileged_staff_token = Token.objects.create(
+            user=self.unprivileged_staff_user
+        )
         self.regular_user = User.objects.create_user(
             username="regular",
             password="test-password-123",
@@ -390,6 +454,17 @@ class ReviewCreateApiTests(TestCase):
         """
 
         response = self.post_as(self.valid_data, self.regular_token)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Review.objects.count(), 0)
+
+    def test_staff_without_add_review_is_rejected(self):
+        """
+        Being staff alone is not enough: without thoughts.add_review
+        the request should return 403.
+        """
+
+        response = self.post_as(self.valid_data, self.unprivileged_staff_token)
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Review.objects.count(), 0)
