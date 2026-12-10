@@ -47,7 +47,7 @@ Every push to `main` deploys to production once CI passes, so a missing migratio
 **Markdown safety:** write-up bodies render through `security/templatetags/security_markdown.py`, which escapes raw HTML and strips link/image URLs not using `http(s)://`, `mailto:`, `/` or `#`. Keep user-authored Markdown going through this filter; it has its own tests.
 
 **API:** class-based DRF `APIView`s in each app's `api.py` (one class per URL, one method per HTTP verb), aggregated by `krushcomics/api_urls.py`. Keep new endpoints in this style rather than `@api_view` functions or generic views/ViewSets. No DRF serializers: objects are hand-serialized to dicts (e.g. `serialize_thought`), and input is validated by hand. Conventions to keep:
-- `TokenAuthentication` is the global default (`REST_FRAMEWORK` in settings). Read-only views use `permission_classes = [AllowAny]`; list+create views use `core.api.IsAdminOrReadOnly` (public GET, staff-only POST).
+- `TokenAuthentication` is the global default (`REST_FRAMEWORK` in settings). Read-only views use `permission_classes = [AllowAny]`; list+create views use DRF's `DjangoModelPermissionsOrAnonReadOnly` with a `queryset` set on the view (public GET; POST needs the model's `add_<model>` permission, so `is_staff` alone is not enough). Grant API users only the permissions they need.
 - Thought routes are split by type: `thoughts/`, `thoughts/posts/[<pk>/]`, `thoughts/reviews/[<pk>/]`. Posts and reviews have separate ID spaces.
 - Lists return `{"count": n, "results": [...]}`; validation errors return 400 with `{"errors": {field: message}}`; not-found returns 404 with `{"error": ...}`.
 - Review `rating` is a `Decimal` from 0 to 10 with at most one decimal place. Project `github_url` must be `https://github.com/...`.

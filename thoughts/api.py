@@ -1,11 +1,9 @@
 from decimal import Decimal, InvalidOperation
 
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, DjangoModelPermissionsOrAnonReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
-from core.api import IsAdminOrReadOnly
 
 from .models import Review, Post
 from .services import newest_first
@@ -131,10 +129,12 @@ class ThoughtList(APIView):
 class PostListCreate(APIView):
     """
     GET: return all Posts as JSON, newest first (public).
-    POST: create a Post from {"title", "body"} (staff token required).
+    POST: create a Post from {"title", "body"}
+    (token for a user with thoughts.add_post required).
     """
 
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
+    queryset = Post.objects.all()
 
     def get(self, request):
         posts = Post.objects.order_by("-created_at", "-pk")
@@ -176,10 +176,11 @@ class ReviewListCreate(APIView):
     """
     GET: return all Reviews as JSON, newest first (public).
     POST: create a Review from {"title", "body", "rating"}
-    (staff token required).
+    (token for a user with thoughts.add_review required).
     """
 
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
+    queryset = Review.objects.all()
 
     def get(self, request):
         reviews = Review.objects.order_by("-created_at", "-pk")

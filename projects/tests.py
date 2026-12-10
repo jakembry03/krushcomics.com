@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
@@ -10,7 +11,8 @@ class ProjectApiTests(TestCase):
 
     def setUp(self):
         """
-        Create one project, plus a staff user and a regular user with tokens.
+        Create one project, plus a staff user with the add_project
+        permission and a regular user, each with a token.
         """
 
         self.project = Project.objects.create(
@@ -24,6 +26,12 @@ class ProjectApiTests(TestCase):
             username="staff",
             password="test-password-123",
             is_staff=True,
+        )
+        self.staff_user.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="projects",
+                codename="add_project",
+            )
         )
         self.staff_token = Token.objects.create(user=self.staff_user)
         self.regular_user = User.objects.create_user(
@@ -111,6 +119,26 @@ class ProjectApiTests(TestCase):
         """
 
         response = self.create_as(self.new_project, self.regular_token)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Project.objects.count(), 1)
+
+    def test_post_only_token_cannot_create_project(self):
+        """
+        A token whose user only has thoughts.add_post (like the local
+        agent account) should not be able to create a Project.
+        """
+
+        agent = get_user_model().objects.create_user(username="agent")
+        agent.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="thoughts",
+                codename="add_post",
+            )
+        )
+        agent_token = Token.objects.create(user=agent)
+
+        response = self.create_as(self.new_project, agent_token)
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Project.objects.count(), 1)
