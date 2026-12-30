@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+
+
+{% block title %}
+    Login | KrushComics
+{% endblock %}
+
+
+{% block content %}
+
+<main class="page">
+
+    <nav
+        class="crumbs"
+        aria-label="Breadcrumb"
+    >
+        <a href="{% url 'home' %}">~</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">login</span>
+    </nav>
+
+    <header class="page-header">
+        <h1>Login</h1>
+    </header>
+
+    <form
+        class="login-form"
+        method="post"
+    >
+        {% csrf_token %}
+
+        {% for error in form.non_field_errors %}
+            <p
+                class="form-error"
+                role="alert"
+            >{{ error }}</p>
+        {% endfor %}
+
+        {% for field in form %}
+            <div class="form-field">
+                {{ field.label_tag }}
+                {{ field }}
+                {% for error in field.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <input
+            type="hidden"
+            name="next"
+            value="{{ next }}"
+        >
+
+        <button
+            class="btn btn-primary"
+            type="submit"
+        >
+            Log in
+        </button>
+    </form>
+
+</main>
+
+{% endblock %}

@@ -321,7 +321,12 @@ a:hover {
     gap: 4px;
 }
 
-.nav-links a {
+.nav-links form {
+    flex-shrink: 0;
+}
+
+.nav-links a,
+.nav-links button {
     padding: 6px 12px;
 
     font-size: 0.875rem;
@@ -337,7 +342,20 @@ a:hover {
         background-color 0.2s ease;
 }
 
-.nav-links a:hover {
+/* Logout is a form button; make it look like the links beside it. */
+.nav-links button {
+    font-family: inherit;
+    line-height: inherit;
+
+    background: none;
+
+    border: 0;
+
+    cursor: pointer;
+}
+
+.nav-links a:hover,
+.nav-links button:hover {
     color: var(--text);
 
     background-color: var(--surface);
@@ -692,6 +710,58 @@ a:hover {
     color: var(--accent);
 
     border-color: var(--accent-line);
+}
+
+
+/* ---------------------------------
+   Login Form
+--------------------------------- */
+
+.login-form {
+    display: grid;
+
+    gap: 20px;
+
+    width: min(100%, 400px);
+}
+
+.form-field {
+    display: grid;
+
+    gap: 8px;
+}
+
+.form-field label {
+    font-size: 0.875rem;
+
+    color: var(--text-muted);
+}
+
+.form-field input {
+    width: 100%;
+
+    padding: 10px 14px;
+
+    font: inherit;
+
+    background-color: var(--surface);
+    color: var(--text);
+
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.form-field input:focus {
+    border-color: var(--accent-line);
+    outline: none;
+
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-error {
+    font-size: 0.875rem;
+
+    color: var(--accent);
 }
 
 
@@ -1205,7 +1275,8 @@ a.chip:hover {
         mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
     }
 
-    .nav-links a {
+    .nav-links a,
+    .nav-links button {
         flex-shrink: 0;
 
         padding: 6px 10px;
