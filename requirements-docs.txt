@@ -1,0 +1,3 @@
+# Builds the docs site. Kept apart from requirements.txt so production
+# doesn't install it.
+zensical==0.1.8
