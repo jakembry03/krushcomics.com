@@ -7,6 +7,8 @@ now). The look is a dark, terminal-style theme set in JetBrains Mono Nerd Font.
 All content is managed through the Django admin. A small token-authenticated REST API at
 `/api/v1/` exposes thoughts and projects and can create new ones.
 
+See [CHANGELOG.md](CHANGELOG.md) for the version history.
+
 ## Features
 
 - **Home**: banner artwork with a terminal-style `whoami` / `ls` intro, plus horizontally scrolling
