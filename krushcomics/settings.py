@@ -48,7 +48,8 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    # The Django admin, using the two-step login in accounts/admin_site.py
+    'accounts.admin_config.KrushAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -59,8 +60,14 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
 
+    # Two-step login (authenticator app codes and recovery codes)
+    'django_otp',
+    'django_otp.plugins.otp_totp',
+    'django_otp.plugins.otp_static',
+
     # KrushComics apps
     'core',
+    'accounts',
     'thoughts',
     'projects',
     'security',
@@ -73,6 +80,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django_otp.middleware.OTPMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -186,6 +194,18 @@ STORAGES = {
 }
 
 SESSION_COOKIE_SECURE = not DEBUG
+
+# ----------
+# Login
+# ----------
+
+LOGIN_URL = "login"
+
+# Name shown in authenticator apps
+OTP_TOTP_ISSUER = "KrushComics"
+
+# Keep app keys and recovery codes out of the admin's device pages
+OTP_ADMIN_HIDE_SENSITIVE_DATA = True
 
 # ----------
 # Reverse Proxy / HTTPS

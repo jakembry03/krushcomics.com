@@ -27,30 +27,7 @@
         class="login-form"
         method="post"
     >
-        {% csrf_token %}
-
-        {% for error in form.non_field_errors %}
-            <p
-                class="form-error"
-                role="alert"
-            >{{ error }}</p>
-        {% endfor %}
-
-        {% for field in form %}
-            <div class="form-field">
-                {{ field.label_tag }}
-                {{ field }}
-                {% for error in field.errors %}
-                    <p class="form-error">{{ error }}</p>
-                {% endfor %}
-            </div>
-        {% endfor %}
-
-        <input
-            type="hidden"
-            name="next"
-            value="{{ next }}"
-        >
+        {% include "accounts/_fields.html" %}
 
         <button
             class="btn btn-primary"

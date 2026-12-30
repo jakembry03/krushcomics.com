@@ -36,7 +36,7 @@ Every push to `main` deploys to production once CI passes, so a missing migratio
 
 ## Architecture
 
-**Apps:** `core` (home, about pages, `SiteProfile`/`AboutSitePage` singleton-style content, base template, shared CSS/fonts, API auth check), `thoughts` (`Review` + `Post`), `projects` (`Project`), `security` (`CTF` + `WriteUp`). Project config is in `krushcomics/`.
+**Apps:** `core` (home, about pages, `SiteProfile`/`AboutSitePage` singleton-style content, base template, shared CSS/fonts, API auth check), `accounts` (login, two-step login, custom admin site), `thoughts` (`Review` + `Post`), `projects` (`Project`), `security` (`CTF` + `WriteUp`). Project config is in `krushcomics/`.
 
 **Services layer:** each content app has a `services.py` with `get_latest_*()` helpers for the home page and hub carousels. Put shared feed queries there. Exception today: `core/views.py` and `projects/views.py` still inline the latest-projects query, so `get_latest_projects()` is unused; changing it alone has no effect.
 
@@ -48,7 +48,9 @@ Every push to `main` deploys to production once CI passes, so a missing migratio
 
 **Markdown safety:** write-up bodies render through `security/templatetags/security_markdown.py`, which escapes raw HTML and strips link/image URLs not using `http(s)://`, `mailto:`, `/` or `#`. Keep user-authored Markdown going through this filter; it has its own tests.
 
-**Login and navbar:** `/login/` and `/logout/` are Django's built-in auth views, wired in `core/urls.py`; accounts are created in the admin (no sign-up). `_navbar.html` is shared with the admin and shows `login`, `logout` and (for `is_staff`) `admin` depending on `request.user`, so navbar style changes are needed in both `site.css` and `admin.css`. Redirects are set per view because `LOGIN_REDIRECT_URL`/`LOGOUT_REDIRECT_URL` would also affect the admin.
+**Login and navbar:** `/login/` and `/logout/` are in `accounts/urls.py`; accounts are created in the admin (no sign-up). `_navbar.html` is shared with the admin and shows `login`, or `account`, `logout` and (for `is_staff`) `admin`, depending on `request.user`, so navbar style changes are needed in both `site.css` and `admin.css`. Redirects are set per view because `LOGIN_REDIRECT_URL`/`LOGOUT_REDIRECT_URL` would also affect the admin.
+
+**Two-step login:** built on `django-otp`; the logic is in `accounts/mfa.py`. A correct password only stores a pending user in the session; `LoginCodeView` logs them in after a valid code, unless a signed cookie marks the browser as remembered. Never call `auth_login` for a user with a TOTP device without one of those. `KrushAdminSite` (`accounts/admin_site.py`, set through `accounts.admin_config.KrushAdminConfig` in `INSTALLED_APPS`) requires `request.user.is_verified()`, and its login page only redirects to `/login/`. In tests, `force_login` alone doesn't open the admin; also use `verify_session` from `accounts/tests.py`. Two-step login doesn't apply to API tokens.
 
 **API:** class-based DRF `APIView`s in each app's `api.py` (one class per URL, one method per HTTP verb), aggregated by `krushcomics/api_urls.py`. Keep new endpoints in this style rather than `@api_view` functions or generic views/ViewSets. No DRF serializers: objects are hand-serialized to dicts (e.g. `serialize_thought`), and input is validated by hand. Conventions to keep:
 - `TokenAuthentication` is the global default (`REST_FRAMEWORK` in settings). Read-only views use `permission_classes = [AllowAny]`; list+create views use DRF's `DjangoModelPermissionsOrAnonReadOnly` with a `queryset` set on the view (public GET; POST needs the model's `add_<model>` permission, so `is_staff` alone is not enough). Grant API users only the permissions they need.

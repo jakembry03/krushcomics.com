@@ -10,7 +10,7 @@
     highlight their parent; Home only matches the root exactly.
 
     The last slot depends on the visitor: login when logged out, logout when
-    logged in, plus admin for staff. Hiding the admin link is only cosmetic;
+    logged in, plus account, and admin for staff. Hiding the admin link is only cosmetic;
     the admin does its own permission checks.
 {% endcomment %}
 
@@ -21,6 +21,7 @@
 {% url 'security' as security_url %}
 {% url 'admin:index' as admin_url %}
 {% url 'login' as login_url %}
+{% url 'account' as account_url %}
 
 <nav
     class="navbar"
@@ -98,6 +99,15 @@
         {% endif %}
 
         {% if request.user.is_authenticated %}
+            <a
+                href="{{ account_url }}"
+                {% if account_url in request.path %}
+                    class="is-active"
+                {% endif %}
+            >
+                account
+            </a>
+
             {# Django only accepts logout as a POST, so this is a form. #}
             <form
                 action="{% url 'logout' %}"
@@ -106,7 +116,7 @@
                 {% csrf_token %}
                 <button type="submit">logout</button>
             </form>
-        {% elif request.path == login_url %}
+        {% elif login_url in request.path %}
             <a
                 href="{{ login_url }}"
                 class="is-active"

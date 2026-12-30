@@ -758,10 +758,69 @@ a:hover {
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+.form-field-check {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+}
+
+.form-field-check input {
+    order: -1;
+
+    width: 18px;
+    height: 18px;
+
+    accent-color: var(--accent);
+}
+
 .form-error {
     font-size: 0.875rem;
 
     color: var(--accent);
+}
+
+
+/* ---------------------------------
+   Account Security
+--------------------------------- */
+
+.account-section {
+    display: grid;
+    justify-items: start;
+
+    gap: 20px;
+
+    max-width: 640px;
+}
+
+.qr-code {
+    width: min(100%, 240px);
+
+    border-radius: var(--radius-sm);
+}
+
+.setup-key,
+.recovery-codes code {
+    font-size: 1rem;
+
+    color: var(--text);
+
+    overflow-wrap: anywhere;
+}
+
+.recovery-codes {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+
+    gap: 10px 40px;
+
+    padding: 20px 24px;
+
+    list-style: none;
+
+    background-color: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 
