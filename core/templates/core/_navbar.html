@@ -8,6 +8,10 @@
     The link for the current section gets the `is-active` class. Sections are
     matched by URL prefix so detail pages (e.g. /thoughts/review/1/) still
     highlight their parent; Home only matches the root exactly.
+
+    The last slot depends on the visitor: login when logged out, logout when
+    logged in, plus admin for staff. Hiding the admin link is only cosmetic;
+    the admin does its own permission checks.
 {% endcomment %}
 
 {% url 'home' as home_url %}
@@ -16,6 +20,7 @@
 {% url 'projects' as projects_url %}
 {% url 'security' as security_url %}
 {% url 'admin:index' as admin_url %}
+{% url 'login' as login_url %}
 
 <nav
     class="navbar"
@@ -81,14 +86,39 @@
             security
         </a>
 
-        <a
-            href="{{ admin_url }}"
-            {% if admin_url in request.path %}
+        {% if request.user.is_staff %}
+            <a
+                href="{{ admin_url }}"
+                {% if admin_url in request.path %}
+                    class="is-active"
+                {% endif %}
+            >
+                admin
+            </a>
+        {% endif %}
+
+        {% if request.user.is_authenticated %}
+            {# Django only accepts logout as a POST, so this is a form. #}
+            <form
+                action="{% url 'logout' %}"
+                method="post"
+            >
+                {% csrf_token %}
+                <button type="submit">logout</button>
+            </form>
+        {% elif request.path == login_url %}
+            <a
+                href="{{ login_url }}"
                 class="is-active"
-            {% endif %}
-        >
-            admin
-        </a>
+                aria-current="page"
+            >
+                login
+            </a>
+        {% else %}
+            <a href="{{ login_url }}?next={{ request.get_full_path|urlencode:'' }}">
+                login
+            </a>
+        {% endif %}
 
     </div>
 

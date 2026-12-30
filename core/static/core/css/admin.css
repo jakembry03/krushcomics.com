@@ -185,7 +185,8 @@ html[data-theme="dark"] {
     gap: 4px;
 }
 
-#krush-admin-nav .navbar .nav-links a {
+#krush-admin-nav .navbar .nav-links a,
+#krush-admin-nav .navbar .nav-links button {
     padding: 6px 12px;
 
     font-size: 14px;
@@ -199,6 +200,20 @@ html[data-theme="dark"] {
         background-color 0.2s ease;
 }
 
+/* Logout is a form button; make it look like the links beside it. */
+#krush-admin-nav .navbar .nav-links button {
+    font-family: inherit;
+    line-height: inherit;
+
+    background: none;
+
+    border: 0;
+
+    cursor: pointer;
+}
+
+#krush-admin-nav .navbar .nav-links button:hover,
+#krush-admin-nav .navbar .nav-links button:focus,
 #krush-admin-nav .navbar .nav-links a:hover,
 #krush-admin-nav .navbar .nav-links a:focus {
     color: var(--krush-text);
@@ -222,6 +237,7 @@ html[data-theme="dark"] {
 
 /* Keyboard focus stays visible. */
 #krush-admin-nav .navbar a.nav-brand:focus-visible,
+#krush-admin-nav .navbar .nav-links button:focus-visible,
 #krush-admin-nav .navbar .nav-links a:focus-visible {
     outline: 2px solid var(--krush-brand-text);
     outline-offset: 3px;

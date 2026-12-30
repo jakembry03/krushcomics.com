@@ -19,6 +19,8 @@ All content is managed through the Django admin. A small token-authenticated RES
 - **Security**: CTF write-ups grouped by event, with category, difficulty, tools used, a
   Markdown-rendered walkthrough and lessons learned. Write-ups stay hidden until published (staff
   can preview drafts). Labs and Research are placeholder pages for now.
+- **Login**: visitors can log in with accounts created in the admin (there is no public sign-up). The
+  navbar shows the admin link only to staff accounts.
 - **Admin**: the stock Django admin with KrushComics styling and the site navbar on top.
 - **REST API**: public read endpoints, and create endpoints that need an admin token.
 
@@ -121,6 +123,8 @@ mode. In production the web server serves it.
 | `/security/writeups/<ctf-slug>/`            | One CTF event and its write-ups               |
 | `/security/writeups/<ctf-slug>/<slug>/`     | Single write-up                               |
 | `/security/labs/`, `/security/research/`    | Coming-soon placeholders                      |
+| `/login/`                                   | Login                                         |
+| `/logout/`                                  | Log out (POST only)                           |
 | `/admin/`                                   | Django admin                                  |
 
 ## REST API
