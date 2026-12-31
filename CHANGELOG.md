@@ -16,6 +16,7 @@ from the git history, so they have no git tags.
   codes. A browser can be remembered for 30 days so it doesn't ask for a code at every login.
 - Account page for managing two-step login.
 - Technical docs at [docs.krushcomics.com](https://docs.krushcomics.com).
+- Link to the docs in the introduction on the About this site page.
 
 ### Changed
 
