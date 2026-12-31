@@ -32,6 +32,8 @@ python manage.py test
 
 Every push to `main` deploys to production once CI passes, so a missing migration or failing test blocks the deploy.
 
+**Changelog:** add a short, plain-English entry under `Unreleased` in `CHANGELOG.md` with each notable change (site, API or deployment; not internal refactors or test-only changes). Only turn `Unreleased` into a numbered version when asked.
+
 ## Architecture
 
 **Apps:** `core` (home, about pages, `SiteProfile`/`AboutSitePage` singleton-style content, base template, shared CSS/fonts, API auth check), `thoughts` (`Review` + `Post`), `projects` (`Project`), `security` (`CTF` + `WriteUp`). Project config is in `krushcomics/`.
