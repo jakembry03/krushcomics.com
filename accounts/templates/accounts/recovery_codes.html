@@ -1,0 +1,55 @@
+{% extends "core/base.html" %}
+
+
+{% block title %}
+    Recovery codes | KrushComics
+{% endblock %}
+
+
+{% block content %}
+
+<main class="page">
+
+    <nav
+        class="crumbs"
+        aria-label="Breadcrumb"
+    >
+        <a href="{% url 'home' %}">~</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'account' %}">account</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">recovery codes</span>
+    </nav>
+
+    <header class="page-header">
+        <h1>Recovery codes</h1>
+        <p class="page-lead">
+            Two-step login is on. Save these codes somewhere safe: they are only shown once.
+        </p>
+    </header>
+
+    <section class="account-section">
+        <p>
+            If you lose your phone, use one of these instead of an app code. Each works once.
+            Any older recovery codes no longer work.
+        </p>
+
+        <ul class="recovery-codes">
+            {% for code in codes %}
+                <li><code>{{ code }}</code></li>
+            {% endfor %}
+        </ul>
+
+        <p>
+            <a
+                class="btn btn-primary"
+                href="{% if continue_url %}{{ continue_url }}{% else %}{% url 'account' %}{% endif %}"
+            >
+                I've saved them
+            </a>
+        </p>
+    </section>
+
+</main>
+
+{% endblock %}

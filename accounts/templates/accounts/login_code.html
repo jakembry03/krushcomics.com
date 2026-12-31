@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+
+
+{% block title %}
+    Enter your code | KrushComics
+{% endblock %}
+
+
+{% block content %}
+
+<main class="page">
+
+    <nav
+        class="crumbs"
+        aria-label="Breadcrumb"
+    >
+        <a href="{% url 'home' %}">~</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">login</span>
+    </nav>
+
+    <header class="page-header">
+        <h1>Enter your code</h1>
+        <p class="page-lead">
+            Enter the 6-digit code from your authenticator app, or one of your recovery codes.
+        </p>
+    </header>
+
+    <form
+        class="login-form"
+        method="post"
+    >
+        {% include "accounts/_fields.html" %}
+
+        <button
+            class="btn btn-primary"
+            type="submit"
+        >
+            Log in
+        </button>
+    </form>
+
+</main>
+
+{% endblock %}

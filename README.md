@@ -23,6 +23,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the version history.
   can preview drafts). Labs and Research are placeholder pages for now.
 - **Login**: visitors can log in with accounts created in the admin (there is no public sign-up). The
   navbar shows the admin link only to staff accounts.
+- **Two-step login**: codes from an authenticator app (TOTP), with recovery codes and an option to
+  remember a browser for 30 days. Required to open the admin, optional for everyone else.
 - **Admin**: the stock Django admin with KrushComics styling and the site navbar on top.
 - **REST API**: public read endpoints, and create endpoints that need an admin token.
 
@@ -45,6 +47,7 @@ core/            Home, About and About This Site pages; SiteProfile and AboutSit
                  site-wide templates (base, navbar), CSS, fonts, icons and banner images;
                  API auth check
 thoughts/        Review and Post models, thoughts feed/archive/detail pages, thoughts API
+accounts/        Login, logout, account page, two-step login, and the admin site that enforces it
 projects/        Project model, projects list/archive/detail pages, projects API
 security/        CTF and WriteUp models, security hub, write-up pages, safe Markdown filter
 templates/admin/ Admin override (base_site.html) that adds the site navbar and admin.css
@@ -126,6 +129,9 @@ mode. In production the web server serves it.
 | `/security/writeups/<ctf-slug>/<slug>/`     | Single write-up                               |
 | `/security/labs/`, `/security/research/`    | Coming-soon placeholders                      |
 | `/login/`                                   | Login                                         |
+| `/login/code/`                              | Second login step: app or recovery code       |
+| `/account/`                                 | Two-step login status and recovery codes      |
+| `/account/two-step/`                        | Set up or replace the authenticator app       |
 | `/logout/`                                  | Log out (POST only)                           |
 | `/admin/`                                   | Django admin                                  |
 
@@ -181,6 +187,11 @@ curl -X POST http://127.0.0.1:8000/api/v1/thoughts/posts/ \
 - **Adding Security sections:** future Labs or Research models can join the Security carousel by
   giving them a `kind` attribute, a `published_at` field and `get_absolute_url()`, then adding them
   to `security/services.py`.
+
+- **Two-step login:** someone who loses their phone can log in with a recovery code. If they lost
+  those too, run `python manage.py reset_mfa <username>` on the server, and they can set it up again
+  after logging in with their password. API tokens never need a code. App keys and recovery codes
+  are stored unencrypted in the database, so keep the database and its backups private.
 
 ## Testing
 

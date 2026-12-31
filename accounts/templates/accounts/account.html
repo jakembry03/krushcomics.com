@@ -1,0 +1,107 @@
+{% extends "core/base.html" %}
+
+
+{% block title %}
+    Account | KrushComics
+{% endblock %}
+
+
+{% block content %}
+
+<main class="page">
+
+    <nav
+        class="crumbs"
+        aria-label="Breadcrumb"
+    >
+        <a href="{% url 'home' %}">~</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">account</span>
+    </nav>
+
+    <header class="page-header">
+        <h1>Account</h1>
+        <p class="page-lead">
+            Logged in as {{ request.user.get_username }}.
+        </p>
+    </header>
+
+    <section class="account-section">
+        <h2>Two-step login</h2>
+
+        {% if enabled %}
+
+            <p>
+                <strong>On.</strong> Logging in needs your password and a code from your
+                authenticator app. You have {{ recovery_count }} recovery
+                code{{ recovery_count|pluralize }} left.
+            </p>
+
+            <p>
+                <a
+                    class="btn btn-ghost"
+                    href="{% url 'mfa_setup' %}"
+                >
+                    Switch to a new app or phone
+                </a>
+            </p>
+
+            <h3>{% if request.user.is_staff %}New recovery codes{% else %}Recovery codes and turning it off{% endif %}</h3>
+
+            <p>
+                Enter a code from your app, or a recovery code, to confirm. New recovery codes
+                replace the old ones.
+            </p>
+
+            <form
+                class="login-form"
+                method="post"
+            >
+                {% include "accounts/_fields.html" %}
+
+                <button
+                    class="btn btn-primary"
+                    type="submit"
+                    name="action"
+                    value="recovery"
+                >
+                    Get new recovery codes
+                </button>
+
+                {% if not request.user.is_staff %}
+                    <button
+                        class="btn btn-ghost"
+                        type="submit"
+                        name="action"
+                        value="disable"
+                    >
+                        Turn off two-step login
+                    </button>
+                {% endif %}
+            </form>
+
+        {% else %}
+
+            <p>
+                <strong>Off.</strong> Protect your account with a code from an app such as
+                Microsoft Authenticator.
+                {% if request.user.is_staff %}
+                    Admin accounts need this before they can open the admin.
+                {% endif %}
+            </p>
+
+            <p>
+                <a
+                    class="btn btn-primary"
+                    href="{% url 'mfa_setup' %}"
+                >
+                    Set up two-step login
+                </a>
+            </p>
+
+        {% endif %}
+    </section>
+
+</main>
+
+{% endblock %}
