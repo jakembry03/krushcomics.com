@@ -30,7 +30,9 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-Every push to `main` deploys to production once CI passes, so a missing migration or failing test blocks the deploy.
+Every push to `main` deploys to production once CI passes (except documentation-only changes), so a missing migration or failing test blocks the deploy.
+
+**Docs:** `docs/` is the public technical documentation, built with Zensical (`zensical.toml`) and published to docs.krushcomics.com by `.github/workflows/docs.yml`. When a change affects behavior described there (URLs, API, login, permissions, settings, deployment), update the matching page in the same branch. It is public, so leave out server addresses, server file paths and account names. Preview with `pip install -r requirements-docs.txt` and `zensical serve`; check with `zensical build --clean --strict`.
 
 **Changelog:** add a short, plain-English entry under `Unreleased` in `CHANGELOG.md` with each notable change (site, API or deployment; not internal refactors or test-only changes). Only turn `Unreleased` into a numbered version when asked.
 

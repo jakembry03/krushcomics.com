@@ -7,7 +7,14 @@ now). The look is a dark, terminal-style theme set in JetBrains Mono Nerd Font.
 All content is managed through the Django admin. A small token-authenticated REST API at
 `/api/v1/` exposes thoughts and projects and can create new ones.
 
-See [CHANGELOG.md](CHANGELOG.md) for the version history.
+**Read the docs at [docs.krushcomics.com](https://docs.krushcomics.com)**, or in this repository:
+
+- [Architecture](docs/architecture.md): apps, data models and design decisions
+- [Features](docs/features.md): every page and what it does
+- [Security](docs/security.md): two-step login, permissions, drafts and safe Markdown
+- [API](docs/api.md): endpoints, authentication and examples
+- [Development and deployment](docs/development.md): settings, commands, tests and CI/CD
+- [Changelog](CHANGELOG.md): version history
 
 ## Features
 
@@ -26,7 +33,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the version history.
 - **Two-step login**: codes from an authenticator app (TOTP), with recovery codes and an option to
   remember a browser for 30 days. Required to open the admin, optional for everyone else.
 - **Admin**: the stock Django admin with KrushComics styling and the site navbar on top.
-- **REST API**: public read endpoints, and create endpoints that need an admin token.
+- **REST API**: public read endpoints, and create endpoints that need a token with permission to add
+  that content.
 
 ## Tech stack
 
@@ -51,7 +59,8 @@ accounts/        Login, logout, account page, two-step login, and the admin site
 projects/        Project model, projects list/archive/detail pages, projects API
 security/        CTF and WriteUp models, security hub, write-up pages, safe Markdown filter
 templates/admin/ Admin override (base_site.html) that adds the site navbar and admin.css
-.github/         Production CI/CD workflow
+docs/            Source for docs.krushcomics.com, built with Zensical
+.github/         Production, docs and Claude workflows
 ```
 
 Shared UI components and color tokens live in `core/static/core/css/site.css`. Each app's
@@ -95,124 +104,14 @@ stylesheet only adds what is specific to that app.
    such as the profile, About This Site text, thoughts, projects, CTFs and write-ups is added from
    the admin.
 
-### Environment variables
-
-| Variable                | Default                     | Description                                             |
-| ----------------------- | --------------------------- | ------------------------------------------------------- |
-| `DJANGO_SECRET_KEY`     | **required**                | Django secret key. Startup fails without it.            |
-| `DJANGO_DEBUG`          | `False`                     | `True` enables debug mode and local media serving.      |
-| `DJANGO_ALLOWED_HOSTS`  | `127.0.0.1,localhost`       | Comma-separated host names.                             |
-| `DJANGO_DATABASE_PATH`  | `<project>/db.sqlite3`      | SQLite file path. A relative path is resolved from the project root. |
-| `DJANGO_MEDIA_ROOT`     | `<project>/media`           | Where uploaded images are stored.                       |
-
-When `DEBUG` is off, session and CSRF cookies are marked secure, and Django trusts
-`X-Forwarded-Proto: https` from the reverse proxy. Uploaded media is only served by Django in debug
-mode. In production the web server serves it.
-
-## Pages
-
-| URL                                         | Page                                          |
-| ------------------------------------------- | --------------------------------------------- |
-| `/`                                         | Home                                          |
-| `/about/`                                   | About me                                      |
-| `/about-this-site/`                         | How the site is built and hosted              |
-| `/thoughts/`                                | Thoughts hub                                  |
-| `/thoughts/archive/<posts\|reviews\|all>/`  | Archive with search (`?q=`) and pagination    |
-| `/thoughts/review/<id>/`                    | Single review                                 |
-| `/thoughts/post/<id>/`                      | Single post                                   |
-| `/projects/`                                | Projects hub                                  |
-| `/projects/archive/`                        | All projects, paginated                       |
-| `/projects/<id>/`                           | Single project                                |
-| `/security/`                                | Security hub                                  |
-| `/security/writeups/`                       | Published write-ups with search (`?q=`)       |
-| `/security/writeups/<ctf-slug>/`            | One CTF event and its write-ups               |
-| `/security/writeups/<ctf-slug>/<slug>/`     | Single write-up                               |
-| `/security/labs/`, `/security/research/`    | Coming-soon placeholders                      |
-| `/login/`                                   | Login                                         |
-| `/login/code/`                              | Second login step: app or recovery code       |
-| `/account/`                                 | Two-step login status and recovery codes      |
-| `/account/two-step/`                        | Set up or replace the authenticator app       |
-| `/logout/`                                  | Log out (POST only)                           |
-| `/admin/`                                   | Django admin                                  |
-
-## REST API
-
-Base path: `/api/v1/`. Authentication uses DRF tokens, sent as `Authorization: Token <key>`. To
-create a token for a user:
-
-```bash
-python manage.py drf_create_token <username>
-```
-
-| Method | Endpoint                        | Auth                     | Description                                     |
-| ------ | ------------------------------- | ------------------------ | ----------------------------------------------- |
-| GET    | `auth/check/`                   | Any valid token          | Returns the token owner's id, username and staff flags |
-| GET    | `thoughts/`                     | Public                   | All reviews and posts, newest first             |
-| GET    | `thoughts/posts/`               | Public                   | All posts, newest first                         |
-| POST   | `thoughts/posts/`               | Staff token              | Create a post: `{"title", "body"}`              |
-| GET    | `thoughts/posts/<id>/`          | Public                   | Single post                                     |
-| GET    | `thoughts/reviews/`             | Public                   | All reviews, newest first                       |
-| POST   | `thoughts/reviews/`             | Staff token              | Create a review: `{"title", "body", "rating"}` (0–10, at most one decimal place) |
-| GET    | `thoughts/reviews/<id>/`        | Public                   | Single review                                   |
-| GET    | `projects/`                     | Public                   | All projects, newest first                      |
-| POST   | `projects/`                     | Staff token              | Create a project: `{"title", "description", "github_url"}` (must be an `https://github.com/...` URL) |
-| GET    | `projects/<id>/`                | Public                   | Single project                                  |
-
-List responses look like `{"count": n, "results": [...]}`. Thought objects include `id`, `type`,
-`title`, `created_at` and, for reviews, `rating`. Project objects include `id`, `title`,
-`description` and `github_url`. Validation errors return `400` with an `{"errors": {...}}` object,
-and missing objects return `404` with `{"error": "..."}`. Token authentication applies to every
-endpoint, so sending an invalid token returns `401` even on public endpoints.
-
-Example:
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/v1/thoughts/posts/ \
-  -H "Authorization: Token <your-token>" \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Hello", "body": "First post from the API."}'
-```
-
-## Content notes
-
-- **Thoughts:** `Review` and `Post` used to live in separate `reviews` and `posts` apps. They were
-  moved into `thoughts` and still use their original tables (`reviews_review`, `posts_post`), so
-  existing rows, permissions and admin history were kept.
-- **Write-ups:** a write-up is not visible until **published** is checked, because most CTFs forbid
-  sharing solutions while the event is running. `published_at` is set automatically the first time a
-  write-up is published. Write-up slugs only need to be unique within a CTF.
-- **Markdown:** write-up bodies and lessons learned are rendered with a restricted Markdown filter
-  (`security/templatetags/security_markdown.py`). Raw HTML is escaped, and links or images that
-  don't use `http(s)://`, `mailto:`, `/` or `#` have their URLs removed.
-- **Adding Security sections:** future Labs or Research models can join the Security carousel by
-  giving them a `kind` attribute, a `published_at` field and `get_absolute_url()`, then adding them
-  to `security/services.py`.
-
-- **Two-step login:** someone who loses their phone can log in with a recovery code. If they lost
-  those too, run `python manage.py reset_mfa <username>` on the server, and they can set it up again
-  after logging in with their password. API tokens never need a code. App keys and recovery codes
-  are stored unencrypted in the database, so keep the database and its backups private.
-
 ## Testing
 
 ```bash
 python manage.py test
 ```
 
-Tests cover the API (authentication, thought list/detail, post creation), the security models,
-pages, draft visibility and the Markdown sanitizer.
-
-## Deployment
-
-Every push to `main` (or a manual run) starts `.github/workflows/deploy-production.yml`:
-
-1. **CI** (GitHub-hosted, Python 3.12): installs dependencies, runs `manage.py check`, fails if
-   any migrations are missing, applies migrations to a throwaway SQLite database, and runs the tests.
-2. **Deploy** (self-hosted runner on the Oracle Cloud production server): runs only if CI passed,
-   and calls `sudo -n /usr/local/sbin/deploy-krushcomics` on the server.
-
-In production, requests go **Cloudflare DNS → Caddy** (HTTPS, reverse proxy) **→ Gunicorn →
-Django**. Static files are collected into `productionfiles/` and served by WhiteNoise.
+Every push to `main` that changes more than documentation runs the tests and, if they pass, deploys
+to production.
 
 ## License
 

@@ -15,12 +15,14 @@ from the git history, so they have no git tags.
 - Two-step login with an authenticator app such as Microsoft Authenticator, plus single-use recovery
   codes. A browser can be remembered for 30 days so it doesn't ask for a code at every login.
 - Account page for managing two-step login.
+- Technical docs at [docs.krushcomics.com](https://docs.krushcomics.com).
 
 ### Changed
 
 - Opening the admin now requires two-step login. Staff without it are asked to set it up first. API
   tokens are not affected.
 - `/admin/login/` sends visitors to the site's own login page.
+- Documentation-only changes no longer trigger a production deploy.
 
 ## 1.7.0 - 2026-12-30
 

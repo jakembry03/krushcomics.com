@@ -1,0 +1,55 @@
+# Docs site, published to https://docs.krushcomics.com by
+# .github/workflows/docs.yml. Preview with `zensical serve`.
+
+[project]
+site_url = "https://docs.krushcomics.com/"
+site_name = "KrushComics Docs"
+site_description = "How krushcomics.com is designed, secured and deployed."
+site_author = "Jake Embry"
+copyright = "&copy; 2026 Jake Embry"
+repo_url = "https://github.com/jakembry03/krushcomics.com"
+repo_name = "jakembry03/krushcomics.com"
+extra_css = ["assets/docs.css"]
+nav = [
+  { "Overview" = "index.md" },
+  { "Architecture" = "architecture.md" },
+  { "Features" = "features.md" },
+  { "Security" = "security.md" },
+  { "API" = "api.md" },
+  { "Development and deployment" = "development.md" },
+  { "Changelog" = "https://github.com/jakembry03/krushcomics.com/blob/main/CHANGELOG.md" },
+]
+
+[project.theme]
+language = "en"
+favicon = "assets/favicon.png"
+# Fonts are self-hosted in assets/docs.css
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[project.theme.icon]
+logo = "lucide/chevron-right"
+
+[project.theme.palette]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+tables = {}
+toc.permalink = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
